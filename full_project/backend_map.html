@@ -1,0 +1,1704 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Backend Map — AI Labor Market Simulation</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+Pro:wght@400;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#fdfaf3; --surface:#fff; --panel:#f0eadc; --code:#0f1614;
+  --ink:#0f1f15; --accent:#2d5a3d; --accent-light:#4a7a5a;
+  --warm:#c4985a; --warm-dark:#8a6a3a; --soft:#a8c0ad;
+  --danger:#a8553a; --muted:#6e6f5d; --border:rgba(15,31,21,0.10);
+  --line:rgba(15,31,21,0.06);
+  --py:#3776ab;    /* Python blue */
+  --json:#b9700a;  /* JSON orange */
+  --http:#5e8d73;  /* HTTP green */
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Inter','Segoe UI',sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.65;
+  font-size:14.5px;
+}
+
+/* TOPBAR */
+.topbar{
+  position:sticky; top:0; z-index:100;
+  background:linear-gradient(90deg, #0f1614 0%, #1a2422 100%);
+  color:#faf6f0; padding:.9rem 2rem;
+  display:flex; align-items:center; gap:1.2rem;
+  box-shadow:0 1px 0 rgba(0,0,0,0.08);
+}
+.topbar .brand{font-weight:800; letter-spacing:.02em; font-size:.95rem; flex-shrink:0}
+.topbar .brand .a{color:var(--warm)}
+.topbar .stack{
+  display:flex; gap:.5rem; margin-left:auto;
+  font-family:'JetBrains Mono',monospace; font-size:.72rem;
+}
+.topbar .stack span{
+  background:rgba(255,255,255,.08); padding:.25rem .55rem; border-radius:3px;
+  border:1px solid rgba(255,255,255,.12);
+}
+
+/* LAYOUT */
+.layout{display:grid; grid-template-columns:280px 1fr}
+.sidebar{
+  background:var(--panel); border-right:1px solid var(--border);
+  padding:1.4rem 1rem; position:sticky; top:60px;
+  height:calc(100vh - 60px); overflow-y:auto;
+}
+.sidebar h4{
+  font-family:'JetBrains Mono',monospace; font-size:.65rem;
+  letter-spacing:.18em; text-transform:uppercase;
+  color:var(--muted); margin:1.3rem .5rem .5rem;
+  padding-top:.6rem; border-top:1px solid var(--border);
+}
+.sidebar h4:first-of-type{border-top:none; padding-top:0; margin-top:0}
+.sidebar a{
+  display:flex; align-items:center; gap:.6rem;
+  color:var(--ink); text-decoration:none;
+  padding:.5rem .7rem; border-radius:5px;
+  font-size:.83rem; font-weight:500;
+}
+.sidebar a:hover{background:rgba(45,90,61,0.08)}
+.sidebar a .pg{
+  font-family:'JetBrains Mono',monospace; font-size:.68rem;
+  color:var(--accent); opacity:.55; width:32px; flex-shrink:0;
+}
+.sidebar a.depth-2{padding-left:1.6rem; font-size:.78rem; color:var(--muted)}
+.sidebar a.depth-2 .pg{width:auto}
+
+.content{padding:2.5rem 3rem 6rem; max-width:1280px}
+
+/* HEADERS */
+h1{
+  font-family:'Source Serif Pro',serif; font-weight:700;
+  font-size:2.3rem; letter-spacing:-.01em;
+  margin:0 0 .3rem; color:var(--ink);
+}
+h1 + .subtitle{
+  color:var(--muted); font-size:1.02rem;
+  margin:0 0 2.5rem; padding-bottom:1.2rem;
+  border-bottom:1px solid var(--border);
+}
+h2{
+  font-family:'Source Serif Pro',serif; font-weight:600;
+  font-size:1.65rem; color:var(--accent);
+  margin:3.8rem 0 .5rem;
+  padding-bottom:.4rem;
+  border-bottom:2px solid var(--warm);
+  display:flex; align-items:baseline; gap:.7rem;
+}
+h2 .num{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.85rem; color:var(--warm);
+  background:rgba(196,152,90,0.13);
+  padding:.18rem .5rem; border-radius:4px;
+  letter-spacing:.05em; font-weight:600;
+}
+h2 .file{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.78rem; color:var(--muted); font-weight:400;
+  margin-left:auto;
+}
+h3{
+  font-family:'Inter',sans-serif; font-weight:700;
+  font-size:1.08rem; color:var(--ink);
+  margin:2rem 0 .6rem; letter-spacing:-.005em;
+  display:flex; align-items:center; gap:.5rem;
+}
+h3::before{
+  content:''; display:inline-block;
+  width:4px; height:15px; background:var(--accent); border-radius:1px;
+}
+h4{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.74rem; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--muted); margin:1.4rem 0 .5rem;
+  font-weight:600;
+}
+
+/* CALLOUTS */
+.purpose{
+  background:rgba(45,90,61,0.07); border-left:3px solid var(--accent);
+  padding:.9rem 1.2rem; border-radius:0 6px 6px 0;
+  margin:0 0 1.8rem; font-size:.95rem;
+}
+.note{
+  background:rgba(196,152,90,0.10);
+  border-left:3px solid var(--warm);
+  padding:.7rem 1rem; border-radius:0 4px 4px 0;
+  font-size:.88rem; margin:.9rem 0; color:#7a6035;
+}
+.note strong{color:var(--warm-dark)}
+.note code{background:rgba(196,152,90,0.18); color:#7a6035}
+
+.warn{
+  background:rgba(168,85,58,0.08);
+  border-left:3px solid var(--danger);
+  padding:.7rem 1rem; border-radius:0 4px 4px 0;
+  font-size:.88rem; margin:.9rem 0; color:#7a3a25;
+}
+.warn strong{color:var(--danger)}
+
+/* FUNCTION CARD */
+.fn{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:8px; margin:1rem 0;
+  overflow:hidden;
+}
+.fn-head{
+  background:linear-gradient(90deg, #1a2422, #243430);
+  color:#e8e2d4; padding:.7rem 1.1rem;
+  font-family:'JetBrains Mono',monospace;
+  display:flex; align-items:center; gap:.8rem;
+  flex-wrap:wrap;
+}
+.fn-head .kw{color:#c4d5b8; font-weight:600}
+.fn-head .name{color:#fff; font-weight:700; font-size:.95rem}
+.fn-head .args{color:#d4b485; font-size:.82rem}
+.fn-head .line{
+  margin-left:auto; color:var(--warm); font-size:.75rem;
+  background:rgba(196,152,90,.15); padding:.15rem .45rem; border-radius:3px;
+}
+.fn-body{padding:1.1rem 1.3rem; font-size:.9rem}
+.fn-body p{margin:.4rem 0}
+.fn-body h4{margin-top:1.2rem}
+
+/* PARAM TABLE */
+.params{
+  width:100%; border-collapse:collapse;
+  font-size:.84rem; margin:.7rem 0;
+}
+.params th{
+  background:rgba(45,90,61,0.08); color:var(--accent);
+  text-align:left; padding:.45rem .7rem; font-weight:700;
+  font-family:'JetBrains Mono',monospace; font-size:.72rem;
+  letter-spacing:.06em; text-transform:uppercase;
+}
+.params td{
+  padding:.45rem .7rem; vertical-align:top;
+  border-top:1px solid var(--line);
+}
+.params code{font-size:.82rem; background:rgba(15,31,21,0.06); padding:.1rem .35rem}
+
+/* ENDPOINT CARD */
+.endpoint{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:8px; margin:1.2rem 0;
+  overflow:hidden;
+}
+.endpoint-head{
+  display:flex; align-items:center; gap:.8rem; flex-wrap:wrap;
+  padding:.7rem 1.1rem;
+  border-bottom:1px solid var(--line);
+}
+.endpoint-head .method{
+  font-family:'JetBrains Mono',monospace; font-weight:800;
+  font-size:.75rem; padding:.25rem .55rem;
+  border-radius:3px; letter-spacing:.05em;
+}
+.endpoint-head .method.GET{background:rgba(94,141,115,0.18); color:#3a6048}
+.endpoint-head .method.POST{background:rgba(196,152,90,0.20); color:var(--warm-dark)}
+.endpoint-head .path{
+  font-family:'JetBrains Mono',monospace; font-size:.95rem;
+  color:var(--ink); font-weight:700;
+}
+.endpoint-head .line{
+  margin-left:auto; color:var(--muted); font-size:.74rem;
+  font-family:'JetBrains Mono',monospace;
+}
+.endpoint-body{padding:.9rem 1.1rem}
+
+/* FILE-PATH PILL */
+.fp{
+  font-family:'JetBrains Mono',monospace; font-size:.78rem;
+  background:#0f1614; color:#e8e2d4;
+  padding:.18rem .55rem; border-radius:3px;
+  display:inline-block;
+}
+.fp .ln{color:var(--warm); margin-left:.3rem; font-weight:600}
+.fp .seg{color:var(--soft); opacity:.7}
+
+/* TAGS */
+.tag{
+  font-family:'JetBrains Mono',monospace; font-size:.7rem;
+  font-weight:700; letter-spacing:.08em;
+  padding:.18rem .5rem; border-radius:3px;
+  text-transform:uppercase;
+  display:inline-block; margin:0 .15rem;
+}
+.tag-py{background:rgba(55,118,171,0.15); color:var(--py)}
+.tag-http{background:rgba(94,141,115,0.15); color:var(--http)}
+.tag-cache{background:rgba(196,152,90,0.20); color:var(--warm-dark)}
+.tag-json{background:rgba(185,112,10,0.15); color:var(--json)}
+.tag-pure{background:rgba(15,31,21,0.08); color:var(--muted)}
+.tag-io{background:rgba(168,85,58,0.15); color:var(--danger)}
+
+/* CODE */
+code{
+  font-family:'JetBrains Mono',monospace; font-size:.84rem;
+  background:rgba(15,31,21,0.07);
+  padding:.1rem .35rem; border-radius:3px;
+  color:var(--ink);
+}
+pre{
+  background:#0f1614; color:#e8e2d4;
+  padding:.95rem 1.2rem; border-radius:6px;
+  overflow-x:auto; font-size:.81rem;
+  line-height:1.55; margin:.6rem 0 1rem;
+  border-left:3px solid var(--warm);
+}
+pre code{background:none; padding:0; color:inherit; font-size:.82rem}
+.kw{color:#c4d5b8}
+.str{color:#d4b485}
+.cmt{color:#7a8d7c; font-style:italic}
+.nm{color:#e8a070}
+.var{color:#9bb8c4}
+.deco{color:#e8a070}
+
+table{
+  width:100%; border-collapse:collapse; margin:1rem 0;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:6px; overflow:hidden;
+  font-size:.85rem;
+}
+th{
+  background:#1a2422; color:#fff;
+  text-align:left; padding:.55rem .8rem;
+  font-weight:600; letter-spacing:.02em;
+}
+td{padding:.5rem .8rem; border-top:1px solid var(--line); vertical-align:top}
+tr:nth-child(even) td{background:rgba(196,152,90,0.04)}
+
+/* RESPONSE SHAPE */
+.shape{
+  background:#0f1614; color:#e8e2d4;
+  border-radius:6px; padding:.9rem 1.2rem;
+  font-family:'JetBrains Mono',monospace; font-size:.79rem;
+  line-height:1.6; margin:.5rem 0;
+  overflow-x:auto;
+}
+.shape .key{color:#d4b485}
+.shape .typ{color:#9bb8c4}
+.shape .cmt{color:#7a8d7c; font-style:italic}
+
+/* CALL FLOW */
+.flow{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:8px; padding:1.3rem 1.5rem; margin:1.2rem 0;
+}
+.flow ol{counter-reset:step; list-style:none; padding-left:0; margin:0}
+.flow ol li{
+  counter-increment:step; position:relative;
+  padding-left:2.5rem; margin:.55rem 0; line-height:1.55;
+}
+.flow ol li::before{
+  content:counter(step); position:absolute; left:0; top:.05rem;
+  width:1.7rem; height:1.7rem; border-radius:50%;
+  background:var(--accent); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'JetBrains Mono',monospace; font-size:.78rem; font-weight:700;
+}
+
+.hide{display:none}
+
+@media (max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{position:static; height:auto}
+  .content{padding:1.5rem 1.2rem}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">BACKEND MAP <span class="a">·</span> AI LABOR MARKET SIM</div>
+  <div class="stack">
+    <span>Python 3.10+</span>
+    <span>FastAPI 0.111</span>
+    <span>NumPy ≥ 2.0</span>
+    <span>scikit-learn ≥ 1.5</span>
+    <span>aiohttp · uvicorn</span>
+  </div>
+</header>
+
+<div class="layout">
+
+<!-- ──── SIDEBAR ──── -->
+<aside class="sidebar">
+  <h4>Backend at a glance</h4>
+  <a href="#overview"><span class="pg">00</span>Overview</a>
+  <a href="#file-tree"><span class="pg">01</span>File tree &amp; sizes</a>
+  <a href="#startup"><span class="pg">02</span>Startup &amp; lifecycle</a>
+
+  <h4>app.py · FastAPI layer</h4>
+  <a href="#app"><span class="pg">A</span>app.py overview</a>
+  <a href="#ep-health" class="depth-2"><span class="pg">·</span>GET /</a>
+  <a href="#ep-simulate" class="depth-2"><span class="pg">·</span>GET /api/simulate</a>
+  <a href="#ep-compare" class="depth-2"><span class="pg">·</span>GET /api/compare</a>
+  <a href="#ep-baseline" class="depth-2"><span class="pg">·</span>GET /api/baseline</a>
+  <a href="#ep-countries" class="depth-2"><span class="pg">·</span>GET /api/countries</a>
+  <a href="#ep-mc" class="depth-2"><span class="pg">·</span>GET /api/monte-carlo</a>
+  <a href="#ep-sens" class="depth-2"><span class="pg">·</span>GET /api/sensitivity</a>
+  <a href="#ep-validate" class="depth-2"><span class="pg">·</span>GET /api/validate</a>
+  <a href="#ep-analyze" class="depth-2"><span class="pg">·</span>POST /api/analyze</a>
+  <a href="#ep-models" class="depth-2"><span class="pg">·</span>GET /api/models</a>
+  <a href="#ep-oxford" class="depth-2"><span class="pg">·</span>GET /api/oxford-risk</a>
+  <a href="#ep-sector-risk" class="depth-2"><span class="pg">·</span>GET /api/sector-risk</a>
+
+  <h4>simulation.py · Engine</h4>
+  <a href="#sim"><span class="pg">B</span>simulation.py overview</a>
+  <a href="#sim-constants" class="depth-2"><span class="pg">·</span>Constants &amp; tiers</a>
+  <a href="#sim-wb" class="depth-2"><span class="pg">·</span>World Bank fetch</a>
+  <a href="#sim-cache" class="depth-2"><span class="pg">·</span>Baseline cache</a>
+  <a href="#sim-core" class="depth-2"><span class="pg">·</span>Core math</a>
+  <a href="#sim-breakdowns" class="depth-2"><span class="pg">·</span>Breakdowns</a>
+  <a href="#sim-runner" class="depth-2"><span class="pg">·</span>Scenario runner</a>
+  <a href="#sim-monte" class="depth-2"><span class="pg">·</span>Monte Carlo</a>
+  <a href="#sim-sens" class="depth-2"><span class="pg">·</span>Sensitivity</a>
+  <a href="#sim-validate" class="depth-2"><span class="pg">·</span>Validation</a>
+
+  <h4>forecast.py · ML</h4>
+  <a href="#forecast"><span class="pg">C</span>forecast.py overview</a>
+  <a href="#fc-features" class="depth-2"><span class="pg">·</span>Feature engineering</a>
+  <a href="#fc-train" class="depth-2"><span class="pg">·</span>train()</a>
+  <a href="#fc-forecast" class="depth-2"><span class="pg">·</span>forecast_unemployment()</a>
+
+  <h4>llm.py · Arabic AI</h4>
+  <a href="#llm"><span class="pg">D</span>llm.py overview</a>
+  <a href="#llm-env" class="depth-2"><span class="pg">·</span>.env loader</a>
+  <a href="#llm-prompt" class="depth-2"><span class="pg">·</span>System prompt</a>
+  <a href="#llm-builtin" class="depth-2"><span class="pg">·</span>Built-in engine</a>
+  <a href="#llm-groq" class="depth-2"><span class="pg">·</span>Groq engine</a>
+  <a href="#llm-ollama" class="depth-2"><span class="pg">·</span>Ollama engine</a>
+
+  <h4>External services</h4>
+  <a href="#ext-wb"><span class="pg">E1</span>World Bank API</a>
+  <a href="#ext-groq"><span class="pg">E2</span>Groq API</a>
+  <a href="#ext-ollama"><span class="pg">E3</span>Ollama</a>
+
+  <h4>Cross-cutting</h4>
+  <a href="#errors"><span class="pg">X1</span>Error handling</a>
+  <a href="#perf"><span class="pg">X2</span>Performance notes</a>
+  <a href="#extend"><span class="pg">X3</span>How to extend</a>
+</aside>
+
+<!-- ──── CONTENT ──── -->
+<main class="content">
+
+<h1>Backend Map</h1>
+<p class="subtitle">Every Python file, every endpoint, every function — with signatures, parameters, return shapes, and exact line numbers. The single source of truth for the server side of the AI Labor Market Simulation.</p>
+
+
+<!-- ════════════════════════ OVERVIEW ════════════════════════ -->
+<h2 id="overview"><span class="num">00</span> Overview <span class="file">three layers</span></h2>
+
+<div class="purpose">The backend is roughly 1,460 lines of pure Python across four files. No database, no message queue, no auth — just FastAPI receiving HTTP requests, calling a stateless simulation engine, optionally fetching the World Bank API or an LLM, and returning JSON.</div>
+
+<table>
+  <thead><tr><th>Layer</th><th>File</th><th>Lines</th><th>Responsibility</th></tr></thead>
+  <tbody>
+    <tr><td>HTTP layer</td><td><code>backend/app.py</code></td><td>321</td><td>14 REST endpoints, request validation, response shaping, CORS</td></tr>
+    <tr><td>Simulation engine</td><td><code>backend/simulation.py</code></td><td>554</td><td>Year-by-year math, Monte Carlo, sensitivity, backtest, World Bank fetch</td></tr>
+    <tr><td>ML forecaster</td><td><code>backend/forecast.py</code></td><td>122</td><td>RandomForest unemployment forecaster with held-out test set</td></tr>
+    <tr><td>Arabic AI report</td><td><code>backend/llm.py</code></td><td>464</td><td>3-engine LLM router (built-in template / Groq cloud / Ollama local)</td></tr>
+    <tr><td>(data)</td><td><code>backend/data/frey_osborne.csv</code></td><td>—</td><td>Static Frey &amp; Osborne 2013 dataset (~50 occupations curated)</td></tr>
+  </tbody>
+</table>
+
+<h3>Dependency map (who calls whom)</h3>
+
+<pre><code>app.py
+├── simulation.run_scenario        ─→ used by /api/simulate
+├── simulation.compare_scenarios   ─→ used by /api/compare
+├── simulation.monte_carlo         ─→ used by /api/monte-carlo
+├── simulation.sensitivity         ─→ used by /api/sensitivity
+├── simulation.validate            ─→ used by /api/validate
+├── simulation.get_country_baseline ─→ used by /api/baseline
+├── forecast.forecast_unemployment ─→ used by /api/simulate (attached as ml_forecast)
+└── llm.generate_builtin_summary / analyze_with_groq / analyze_with_local_llm
+                                   ─→ used by /api/analyze
+
+simulation.py
+├── ai_adoption       ─→ called by step_year, validate, Monte Carlo
+├── initial_state     ─→ called by run_scenario, Monte Carlo
+├── step_year         ─→ called by run_scenario, Monte Carlo, sensitivity
+├── skill_breakdown / wages_by_skill / sector_breakdown / gini_index
+│                     ─→ called per year inside run_scenario
+└── fetch_world_bank_*  ─→ external HTTPS calls (cached 6h)
+
+forecast.py
+└── train()           ─→ internal — calls simulation.fetch_world_bank_unemployment
+
+llm.py
+├── _load_env_file    ─→ runs once at import
+├── _format_simulation_summary  ─→ shared by all 3 engines (formats input)
+└── three engines     ─→ called by analyze() router</code></pre>
+
+
+<!-- ════════════════════════ FILE TREE ════════════════════════ -->
+<h2 id="file-tree"><span class="num">01</span> File tree &amp; sizes <span class="file">backend/</span></h2>
+
+<pre><code>backend/
+├── <span class="kw">__init__.py</span>           1 line  <span class="cmt"># makes backend a Python package</span>
+├── <span class="kw">app.py</span>              321 lines <span class="cmt"># FastAPI HTTP layer</span>
+├── <span class="kw">simulation.py</span>       554 lines <span class="cmt"># core engine</span>
+├── <span class="kw">forecast.py</span>         122 lines <span class="cmt"># Random Forest forecaster</span>
+├── <span class="kw">llm.py</span>              464 lines <span class="cmt"># 3-engine Arabic AI report</span>
+└── <span class="kw">data/</span>
+    └── frey_osborne.csv  ~50 rows <span class="cmt"># automation-risk reference</span></code></pre>
+
+
+<!-- ════════════════════════ STARTUP ════════════════════════ -->
+<h2 id="startup"><span class="num">02</span> Startup &amp; lifecycle <span class="file">how the server boots</span></h2>
+
+<h3>Launch command</h3>
+<pre><code>python -m uvicorn backend.app:app --port 8000 --reload</code></pre>
+
+<h3>What happens on import (cold start)</h3>
+<div class="flow"><ol>
+  <li><strong>uvicorn</strong> imports <code>backend.app</code> → triggers Python to parse <code>app.py</code></li>
+  <li><strong>app.py imports</strong> <code>backend.simulation</code> → all top-level constants (BASE_YEAR, SCENARIO_RATES, SKILLS, SECTORS) are evaluated</li>
+  <li><strong>app.py imports</strong> <code>backend.forecast</code> → sklearn lazy-loaded (~300 ms first time)</li>
+  <li><strong>app.py imports</strong> <code>backend.llm</code> → at import time, <code>_load_env_file()</code> reads <code>../.env</code> if present and populates <code>os.environ</code></li>
+  <li><code>app = FastAPI(...)</code> instance created with title + version</li>
+  <li>CORS middleware attached (<code>allow_origins=["*"]</code>)</li>
+  <li>14 routes registered via <code>@app.get/post</code> decorators</li>
+  <li>uvicorn binds to port 8000 and starts the asyncio event loop</li>
+  <li><strong>No data fetched yet.</strong> The World Bank cache is empty until the first <code>/api/simulate</code> call.</li>
+</ol></div>
+
+<h3>What happens on first request</h3>
+<div class="flow"><ol>
+  <li>Browser sends <code>GET /api/simulate/moderate?horizon=20&amp;country=WLD</code></li>
+  <li>FastAPI matches the route, parses query params into typed Python args</li>
+  <li><code>simulate()</code> calls <code>run_scenario(scenario="moderate", horizon=20, country="WLD")</code></li>
+  <li><code>initial_state("WLD")</code> calls <code>get_country_baseline("WLD")</code></li>
+  <li>Cache miss → <code>fetch_world_bank_baseline("WLD")</code> issues 4 HTTPS calls to <code>api.worldbank.org</code> (employment, labor force, GDP, unemployment) — takes ~1-2s</li>
+  <li>Then <code>fetch_world_bank_sectors("WLD")</code> issues 3 more HTTPS calls — ~0.5s</li>
+  <li>Result cached for 6 hours with <code>_cached_at</code> timestamp</li>
+  <li>Engine loops <code>step_year()</code> 20 times → 20-year results dict</li>
+  <li><code>forecast_unemployment(2025, 2044)</code> trains RandomForest (~150 ms) and produces 20-year ML prediction</li>
+  <li>JSON response (~30 KB) serialized and sent back</li>
+  <li>Subsequent calls for the same country: cache hit → ~10 ms total round-trip</li>
+</ol></div>
+
+
+<!-- ════════════════════════ APP.PY ════════════════════════ -->
+<h2 id="app"><span class="num">A</span> app.py · FastAPI HTTP layer <span class="file">backend/app.py · 321 lines</span></h2>
+
+<div class="purpose">Pure transport. Validates input, calls the right engine function, shapes the response. Contains zero business logic — the actual model lives in <code>simulation.py</code>. The only logic here is the percent-to-fraction conversion for the automation slider and the Frey-Osborne static data tables.</div>
+
+<h3>Module-level constants &amp; globals</h3>
+<table>
+  <thead><tr><th>Name</th><th>Line</th><th>Type</th><th>Value / Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>DATA_DIR</code></td><td>:26</td><td>Path</td><td><code>backend/data/</code> — points to the frey_osborne CSV</td></tr>
+    <tr><td><code>app</code></td><td>:29-33</td><td>FastAPI</td><td>title="AI Labor Market Impact Simulation API", version="2.0.0"</td></tr>
+    <tr><td>CORSMiddleware</td><td>:34-40</td><td>middleware</td><td><code>allow_origins=["*"]</code> — fully open for dev</td></tr>
+    <tr><td><code>OXFORD_RISK_DATA</code></td><td>:46-53</td><td>dict</td><td>10 occupation categories with automation probability (Frey-Osborne 2013)</td></tr>
+    <tr><td><code>AnalyzeRequest</code></td><td>:56-63</td><td>BaseModel</td><td>Pydantic model for POST /api/analyze body</td></tr>
+    <tr><td><code>COUNTRIES</code></td><td>:67-98</td><td>list[dict]</td><td>30 supported World Bank country codes (WLD, USA, CHN, ...)</td></tr>
+    <tr><td><code>SECTOR_RISK_DATA</code></td><td>:281-285</td><td>dict</td><td>Per-sector automation risk %</td></tr>
+  </tbody>
+</table>
+
+
+<!-- ───── ENDPOINT 1: HEALTH ───── -->
+<h3 id="ep-health">All 14 endpoints — detailed contracts</h3>
+
+<div class="endpoint">
+  <div class="endpoint-head">
+    <span class="method GET">GET</span>
+    <span class="path">/</span>
+    <span class="line">app.py :105</span>
+  </div>
+  <div class="endpoint-body">
+    <p><strong>Purpose:</strong> Health check / version probe.</p>
+    <h4>Implementation</h4>
+    <pre><code><span class="deco">@app.get(<span class="str">"/"</span>)</span>
+<span class="kw">def</span> root():
+    <span class="kw">return</span> {<span class="str">"message"</span>: <span class="str">"AI Labor Market Simulation API"</span>, <span class="str">"version"</span>: app.version}</code></pre>
+  </div>
+</div>
+
+
+<!-- ───── ENDPOINT 2: SIMULATE ───── -->
+<div class="endpoint">
+  <div class="endpoint-head">
+    <span class="method GET">GET</span>
+    <span class="path">/api/simulate/{scenario}</span>
+    <span class="line">app.py :110-143</span>
+  </div>
+  <div class="endpoint-body">
+    <p><strong>Purpose:</strong> The headline endpoint. Runs the full N-year simulation for one scenario.</p>
+
+    <h4>Parameters</h4>
+    <table class="params">
+      <thead><tr><th>Name</th><th>Where</th><th>Type</th><th>Default</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><code>scenario</code></td><td>path</td><td>str</td><td>required</td><td>One of: <code>slow</code> · <code>moderate</code> · <code>rapid</code> (validated; 400 otherwise)</td></tr>
+        <tr><td><code>horizon</code></td><td>query</td><td>int</td><td>20</td><td>Years to project</td></tr>
+        <tr><td><code>adoption_speed</code></td><td>query</td><td>float</td><td>1.0</td><td>Multiplier on S-curve steepness (slider 0.5–2.0)</td></tr>
+        <tr><td><code>country</code></td><td>query</td><td>str</td><td>"WLD"</td><td>World Bank country code</td></tr>
+        <tr><td><code>export</code></td><td>query</td><td>bool</td><td>false</td><td>If true, also writes a CSV file on disk</td></tr>
+        <tr><td><code>automation_rate</code></td><td>query</td><td>float?</td><td>null</td><td>If given (≥ 1.0) divides by 100 (slider sends 1–12 percent)</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Calls</h4>
+    <p><span class="fp">simulation.py<span class="ln">:275</span></span> <code>run_scenario(scenario, horizon, adoption_speed, country, override_rate)</code><br>
+       <span class="fp">forecast.py<span class="ln">:90</span></span> <code>forecast_unemployment(2025, 2025+horizon-1)</code> — attached as <code>ml_forecast</code></p>
+
+    <h4>Response shape</h4>
+    <div class="shape">{<br>
+    &nbsp;&nbsp;<span class="key">"scenario"</span>: <span class="typ">str</span>,<br>
+    &nbsp;&nbsp;<span class="key">"country"</span>: <span class="typ">str</span>,<br>
+    &nbsp;&nbsp;<span class="key">"automation_rate"</span>: <span class="typ">float</span>,<br>
+    &nbsp;&nbsp;<span class="key">"years"</span>: <span class="typ">list[int]</span>,             <span class="cmt"># length == horizon</span><br>
+    &nbsp;&nbsp;<span class="key">"unemployment"</span>: <span class="typ">list[float]</span>,    <span class="cmt"># percent, length == horizon</span><br>
+    &nbsp;&nbsp;<span class="key">"gdp"</span>: <span class="typ">list[float]</span>,             <span class="cmt"># trillion USD</span><br>
+    &nbsp;&nbsp;<span class="key">"total_jobs"</span>: <span class="typ">list[int]</span>,<br>
+    &nbsp;&nbsp;<span class="key">"ai_adoption"</span>: <span class="typ">list[float]</span>,     <span class="cmt"># percent</span><br>
+    &nbsp;&nbsp;<span class="key">"gini"</span>: <span class="typ">list[float]</span>,<br>
+    &nbsp;&nbsp;<span class="key">"productivity"</span>: <span class="typ">list[float]</span>,<br>
+    &nbsp;&nbsp;<span class="key">"consumer_spending"</span>: <span class="typ">list[float]</span>,<br>
+    &nbsp;&nbsp;<span class="key">"skills"</span>: <span class="typ">{L1_basic: list[int], L2_semi: ..., L5_expert: ...}</span>,<br>
+    &nbsp;&nbsp;<span class="key">"wages"</span>: <span class="typ">{L1_basic: list[float], ..., L5_expert: list[float]}</span>,<br>
+    &nbsp;&nbsp;<span class="key">"sectors"</span>: <span class="typ">{Tech: list[int], Manufacturing: ..., Services: ...}</span>,<br>
+    &nbsp;&nbsp;<span class="key">"summary"</span>: <span class="typ">{unemployment: {mean,std,min,max}, gdp: {...}, ...}</span>,<br>
+    &nbsp;&nbsp;<span class="key">"report"</span>: <span class="typ">{scenario, automation_rate, horizon_years, final_*}</span>,<br>
+    &nbsp;&nbsp;<span class="key">"ml_forecast"</span>: <span class="typ">{years, predicted_unemployment, model_accuracy, model_mae, feature_importances}</span><br>
+    }</div>
+
+    <h4>Error responses</h4>
+    <ul>
+      <li><code>400 Bad Request</code> — scenario not in {slow, moderate, rapid}</li>
+      <li><code>500 Internal Server Error</code> — any uncaught exception during run (returned via <code>HTTPException(500, str(e))</code>)</li>
+    </ul>
+
+    <div class="note"><strong>The percent-vs-fraction fix.</strong> Line 130: <code>if automation_rate is not None and automation_rate &gt;= 1.0: automation_rate /= 100</code>. The slider sends 1–12 (percent). The check must be <code>&gt;= 1.0</code> not <code>&gt; 1.0</code>, otherwise the minimum value of 1 stays as <code>1.0</code> (= 100% automation per year) and destroys all jobs.</div>
+  </div>
+</div>
+
+
+<!-- ───── ENDPOINT: COMPARE ───── -->
+<div class="endpoint">
+  <div class="endpoint-head">
+    <span class="method GET">GET</span>
+    <span class="path">/api/compare</span>
+    <span class="line">app.py :149-155</span>
+  </div>
+  <div class="endpoint-body">
+    <p><strong>Purpose:</strong> Run all three scenarios (slow + moderate + rapid) in one call. Used by the Scenarios page.</p>
+
+    <h4>Parameters</h4>
+    <table class="params">
+      <thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead>
+      <tbody>
+        <tr><td><code>horizon</code></td><td>int</td><td>20</td></tr>
+        <tr><td><code>adoption_speed</code></td><td>float</td><td>1.0</td></tr>
+        <tr><td><code>country</code></td><td>str</td><td>"WLD"</td></tr>
+      </tbody>
+    </table>
+
+    <p><strong>Note:</strong> Does NOT accept <code>automation_rate</code> — each scenario uses its own base rate (3% / 5% / 8%) so the comparison is "pure".</p>
+
+    <h4>Calls</h4>
+    <p><span class="fp">simulation.py<span class="ln">:331</span></span> <code>compare_scenarios(horizon, adoption_speed, country)</code> → runs <code>run_scenario()</code> three times</p>
+
+    <h4>Response shape</h4>
+    <div class="shape">{<br>
+    &nbsp;&nbsp;<span class="key">"slow"</span>: <span class="typ">{ ... same as /api/simulate ... }</span>,<br>
+    &nbsp;&nbsp;<span class="key">"moderate"</span>: <span class="typ">{ ... }</span>,<br>
+    &nbsp;&nbsp;<span class="key">"rapid"</span>: <span class="typ">{ ... }</span><br>
+    }</div>
+  </div>
+</div>
+
+
+<!-- ───── ENDPOINT: BASELINE ───── -->
+<div class="endpoint">
+  <div class="endpoint-head">
+    <span class="method GET">GET</span>
+    <span class="path">/api/baseline</span>
+    <span class="line">app.py :157-163</span>
+  </div>
+  <div class="endpoint-body">
+    <p><strong>Purpose:</strong> Debug/diagnostic — exposes the cached World Bank baseline for any country.</p>
+    <h4>Parameter</h4>
+    <p><code>country: str = "WLD"</code></p>
+    <h4>Response shape</h4>
+    <div class="shape">{<br>
+    &nbsp;&nbsp;<span class="key">"country"</span>: <span class="typ">str</span>,<br>
+    &nbsp;&nbsp;<span class="key">"employment"</span>: <span class="typ">float</span>,         <span class="cmt"># absolute</span><br>
+    &nbsp;&nbsp;<span class="key">"labor_force"</span>: <span class="typ">float</span>,<br>
+    &nbsp;&nbsp;<span class="key">"gdp_trillion"</span>: <span class="typ">float</span>,<br>
+    &nbsp;&nbsp;<span class="key">"unemployment_pct"</span>: <span class="typ">float</span>,<br>
+    &nbsp;&nbsp;<span class="key">"live"</span>: <span class="typ">bool</span>,                 <span class="cmt"># true if data came from World Bank, false = fallback</span><br>
+    &nbsp;&nbsp;<span class="key">"sectors"</span>: <span class="typ">{Tech, Manufacturing, Healthcare, Services}</span>,<br>
+    &nbsp;&nbsp;<span class="key">"_cached_at"</span>: <span class="typ">float</span>             <span class="cmt"># unix timestamp</span><br>
+    }</div>
+  </div>
+</div>
+
+
+<!-- ───── ENDPOINT: COUNTRIES ───── -->
+<div class="endpoint">
+  <div class="endpoint-head">
+    <span class="method GET">GET</span>
+    <span class="path">/api/countries</span>
+    <span class="line">app.py :166-170</span>
+  </div>
+  <div class="endpoint-body">
+    <p><strong>Purpose:</strong> Powers the Country dropdown in the sidebar. Returns 30 curated country codes.</p>
+    <h4>Response</h4>
+    <div class="shape">{ <span class="key">"countries"</span>: [{<span class="key">"code"</span>: <span class="str">"WLD"</span>, <span class="key">"name"</span>: <span class="str">"World"</span>}, {<span class="key">"code"</span>: <span class="str">"USA"</span>, <span class="key">"name"</span>: <span class="str">"United States"</span>}, ...] }</div>
+    <p>Data lives at <span class="fp">app.py<span class="ln">:67-98</span></span> — hardcoded list, no DB.</p>
+  </div>
+</div>
+
+
+<!-- ───── ENDPOINT: MONTE CARLO ───── -->
+<div class="endpoint">
+  <div class="endpoint-head">
+    <span class="method GET">GET</span>
+    <span class="path">/api/monte-carlo</span>
+    <span class="line">app.py :172-179</span>
+  </div>
+  <div class="endpoint-body">
+    <p><strong>Purpose:</strong> Run N simulations with parameter jitter, return mean + 2.5%/97.5% percentile bands.</p>
+
+    <h4>Parameters</h4>
+    <table class="params">
+      <thead><tr><th>Name</th><th>Type</th><th>Default</th><th>Clamp</th></tr></thead>
+      <tbody>
+        <tr><td><code>n_simulations</code></td><td>int</td><td>1000</td><td>min 100, max 5000</td></tr>
+        <tr><td><code>horizon</code></td><td>int</td><td>20</td><td>—</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Calls</h4>
+    <p><span class="fp">simulation.py<span class="ln">:337-369</span></span> <code>monte_carlo(n_simulations, horizon)</code></p>
+
+    <h4>Response shape</h4>
+    <div class="shape">{<br>
+    &nbsp;&nbsp;<span class="key">"years"</span>: <span class="typ">list[int]</span>,<br>
+    &nbsp;&nbsp;<span class="key">"n_simulations"</span>: <span class="typ">int</span>,<br>
+    &nbsp;&nbsp;<span class="key">"unemployment"</span>: <span class="typ">{mean: [], lower: [], upper: []}</span>,<br>
+    &nbsp;&nbsp;<span class="key">"gdp"</span>: <span class="typ">{mean: [], lower: [], upper: []}</span><br>
+    }</div>
+
+    <h4>Parameter jitter (line 343-348)</h4>
+    <pre><code>auto_rate = rng.uniform(0.02, 0.10)
+speed     = rng.uniform(0.60, 1.50)
+cap       = rng.uniform(0.65, 0.99)
+state[<span class="str">"total_jobs"</span>] *= rng.uniform(0.95, 1.05)
+state[<span class="str">"workforce"</span>]  *= rng.uniform(0.95, 1.05)</code></pre>
+    <p>RNG seed is fixed: <code>np.random.default_rng(42)</code> — runs are deterministic.</p>
+  </div>
+</div>
+
+
+<!-- ───── ENDPOINT: SENSITIVITY ───── -->
+<div class="endpoint">
+  <div class="endpoint-head">
+    <span class="method GET">GET</span>
+    <span class="path">/api/sensitivity</span>
+    <span class="line">app.py :181-187</span>
+  </div>
+  <div class="endpoint-body">
+    <p><strong>Purpose:</strong> ±20% perturbation on each parameter, measure impact on final-year unemployment.</p>
+
+    <h4>Parameters</h4>
+    <p><code>scenario: str = "moderate"</code> · <code>country: str = "WLD"</code></p>
+
+    <h4>Engine</h4>
+    <p><span class="fp">simulation.py<span class="ln">:372-398</span></span> <code>sensitivity(scenario, country)</code> — runs <code>run_scenario()</code> 5 times: baseline + 4 perturbations.</p>
+
+    <h4>Response shape</h4>
+    <div class="shape">{<br>
+    &nbsp;&nbsp;<span class="key">"automation_rate"</span>: { <span class="key">base</span>: float, <span class="key">high</span>: float, <span class="key">low</span>: float, <span class="key">impact_high</span>: float, <span class="key">impact_low</span>: float },<br>
+    &nbsp;&nbsp;<span class="key">"adoption_speed"</span>: { ...same shape... }<br>
+    }</div>
+  </div>
+</div>
+
+
+<!-- ───── ENDPOINT: VALIDATE ───── -->
+<div class="endpoint">
+  <div class="endpoint-head">
+    <span class="method GET">GET</span>
+    <span class="path">/api/validate</span>
+    <span class="line">app.py :189-205</span>
+  </div>
+  <div class="endpoint-body">
+    <p><strong>Purpose:</strong> Historical backtest. Run the model from <code>start</code> with historically-grounded baselines, compare against actual World Bank unemployment data through <code>end</code>.</p>
+
+    <h4>Parameters</h4>
+    <table class="params">
+      <thead><tr><th>Name</th><th>Type</th><th>Default</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><code>start</code></td><td>int</td><td>2000</td><td>Backtest start year</td></tr>
+        <tr><td><code>end</code></td><td>int</td><td>2020</td><td>Must be &gt; start, else 400</td></tr>
+        <tr><td><code>adoption_speed</code></td><td>float</td><td>1.0</td><td>Slider multiplier</td></tr>
+        <tr><td><code>automation_rate</code></td><td>float?</td><td>null</td><td>Same percent-to-fraction conversion as /api/simulate</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Engine</h4>
+    <p><span class="fp">simulation.py<span class="ln">:432-501</span></span> <code>validate(start, end, adoption_speed, automation_rate)</code></p>
+
+    <h4>Response shape</h4>
+    <div class="shape">{<br>
+    &nbsp;&nbsp;<span class="key">"years"</span>: <span class="typ">list[int]</span>,<br>
+    &nbsp;&nbsp;<span class="key">"actual"</span>: <span class="typ">list[float]</span>,         <span class="cmt"># real World Bank values</span><br>
+    &nbsp;&nbsp;<span class="key">"predicted"</span>: <span class="typ">list[float]</span>,      <span class="cmt"># model output</span><br>
+    &nbsp;&nbsp;<span class="key">"mae"</span>: <span class="typ">float</span>,                  <span class="cmt"># mean absolute error in pp</span><br>
+    &nbsp;&nbsp;<span class="key">"accuracy"</span>: <span class="typ">float</span>,             <span class="cmt"># 100 - mae*10, clamped to [0, 100]</span><br>
+    &nbsp;&nbsp;<span class="key">"label"</span>: <span class="typ">str</span>,                  <span class="cmt"># e.g. "Model Backtest 2000-2020"</span><br>
+    &nbsp;&nbsp;<span class="key">"adoption_speed"</span>: <span class="typ">float</span>,<br>
+    &nbsp;&nbsp;<span class="key">"automation_rate"</span>: <span class="typ">float</span><br>
+    }</div>
+  </div>
+</div>
+
+
+<!-- ───── ENDPOINT: ANALYZE ───── -->
+<div class="endpoint">
+  <div class="endpoint-head">
+    <span class="method POST">POST</span>
+    <span class="path">/api/analyze</span>
+    <span class="line">app.py :208-256</span>
+  </div>
+  <div class="endpoint-body">
+    <p><strong>Purpose:</strong> Generate the 6-section Arabic advisory report. Routes between 3 engines with automatic fallback to <em>builtin</em> on failure.</p>
+
+    <h4>Request body (Pydantic model AnalyzeRequest, line 56)</h4>
+    <table class="params">
+      <thead><tr><th>Field</th><th>Type</th><th>Default</th></tr></thead>
+      <tbody>
+        <tr><td><code>scenario</code></td><td>str</td><td>"moderate"</td></tr>
+        <tr><td><code>horizon</code></td><td>int</td><td>20</td></tr>
+        <tr><td><code>adoption_speed</code></td><td>float</td><td>1.0</td></tr>
+        <tr><td><code>country</code></td><td>str</td><td>"WLD"</td></tr>
+        <tr><td><code>model</code></td><td>str?</td><td>null</td></tr>
+        <tr><td><code>engine</code></td><td>str</td><td>"builtin"</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Routing logic (line 228-254)</h4>
+    <pre><code>results = run_scenario(body.scenario, ...)         <span class="cmt"># always re-run sim first</span>
+engine = (body.engine <span class="kw">or</span> <span class="str">"builtin"</span>).lower()
+
+<span class="kw">if</span> engine == <span class="str">"groq"</span>:
+    resp = analyze_with_groq(results, model=body.model)
+    <span class="kw">return</span> resp           <span class="cmt"># even error responses returned (success: false)</span>
+
+<span class="kw">if</span> engine == <span class="str">"ollama"</span>:
+    resp = analyze_with_local_llm(results, model=body.model)
+    <span class="kw">if</span> resp.get(<span class="str">"success"</span>): <span class="kw">return</span> resp
+    fallback = generate_builtin_summary(results)
+    fallback[<span class="str">"model"</span>] += <span class="str">" (Ollama unavailable — fallback)"</span>
+    <span class="kw">return</span> fallback
+
+<span class="kw">return</span> generate_builtin_summary(results)        <span class="cmt"># default</span></code></pre>
+
+    <h4>Response shape</h4>
+    <div class="shape">{<br>
+    &nbsp;&nbsp;<span class="key">"success"</span>: <span class="typ">bool</span>,<br>
+    &nbsp;&nbsp;<span class="key">"summary"</span>: <span class="typ">str</span>,         <span class="cmt"># the Arabic report text</span><br>
+    &nbsp;&nbsp;<span class="key">"model"</span>: <span class="typ">str</span>,           <span class="cmt"># which engine + model name</span><br>
+    &nbsp;&nbsp;<span class="key">"tokens"</span>: <span class="typ">int</span>?         <span class="cmt"># for LLM engines</span><br>
+    }</div>
+  </div>
+</div>
+
+
+<!-- ───── REMAINING ENDPOINTS (compact) ───── -->
+<div class="endpoint">
+  <div class="endpoint-head">
+    <span class="method GET">GET</span>
+    <span class="path">/api/models</span>
+    <span class="line">app.py :268-271</span>
+  </div>
+  <div class="endpoint-body">
+    <p>Lists installed Ollama models. Calls <code>llm.list_available_models()</code> which hits <code>{OLLAMA_HOST}/api/tags</code>.</p>
+  </div>
+</div>
+
+<div class="endpoint">
+  <div class="endpoint-head">
+    <span class="method GET">GET</span>
+    <span class="path">/api/groq-models</span>
+    <span class="line">app.py :262-266</span>
+  </div>
+  <div class="endpoint-body">
+    <p>Lists Groq-hosted models if <code>GROQ_API_KEY</code> is set. Calls <code>llm.list_groq_models()</code>.</p>
+  </div>
+</div>
+
+<div class="endpoint">
+  <div class="endpoint-head">
+    <span class="method GET">GET</span>
+    <span class="path">/api/oxford-risk</span>
+    <span class="line">app.py :273-279</span>
+  </div>
+  <div class="endpoint-body">
+    <p>Returns the static <code>OXFORD_RISK_DATA</code> dict — 10 categories, no computation.</p>
+    <div class="shape">{ <span class="key">"jobs"</span>: [<span class="str">"Clerical"</span>, ...], <span class="key">"risk"</span>: [0.96, 0.89, ...], <span class="key">"source"</span>: <span class="str">"Frey &amp; Osborne 2013"</span> }</div>
+  </div>
+</div>
+
+<div class="endpoint">
+  <div class="endpoint-head">
+    <span class="method GET">GET</span>
+    <span class="path">/api/sector-risk</span>
+    <span class="line">app.py :288-294</span>
+  </div>
+  <div class="endpoint-body">
+    <p>Returns the static <code>SECTOR_RISK_DATA</code> dict — 4 sectors with per-sector automation risk.</p>
+    <div class="shape">{ <span class="key">"risk"</span>: { <span class="key">"Tech"</span>: 0.12, <span class="key">"Manufacturing"</span>: 0.85, <span class="key">"Healthcare"</span>: 0.35, <span class="key">"Services"</span>: 0.77 }, <span class="key">"source"</span>: <span class="str">"Frey &amp; Osborne 2013"</span> }</div>
+  </div>
+</div>
+
+<div class="endpoint">
+  <div class="endpoint-head">
+    <span class="method GET">GET</span>
+    <span class="path">/api/oxford-full</span>
+    <span class="line">app.py :298-320</span>
+  </div>
+  <div class="endpoint-body">
+    <p>Reads <code>backend/data/frey_osborne.csv</code> and returns ~50 curated occupations spanning the full automation-probability range.</p>
+    <div class="shape">{<br>
+    &nbsp;&nbsp;<span class="key">"occupations"</span>: [{ <span class="key">"rank"</span>: 1, <span class="key">"probability"</span>: 0.99, <span class="key">"soc_code"</span>: <span class="str">"43-9021"</span>, <span class="key">"occupation"</span>: <span class="str">"Data Entry Keyer"</span> }, ...],<br>
+    &nbsp;&nbsp;<span class="key">"count"</span>: <span class="typ">int</span>,<br>
+    &nbsp;&nbsp;<span class="key">"source"</span>: <span class="typ">str</span><br>
+    }</div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════ SIMULATION.PY ════════════════════════ -->
+<h2 id="sim"><span class="num">B</span> simulation.py · Core engine <span class="file">backend/simulation.py · 554 lines</span></h2>
+
+<div class="purpose">The actual model. Pure Python, no FastAPI dependency. Imports only NumPy, Pandas, and requests. Every other file in the project ultimately funnels into one of these functions.</div>
+
+<!-- ───── CONSTANTS ───── -->
+<h3 id="sim-constants">Constants &amp; tier definitions (line 23-79)</h3>
+
+<table>
+  <thead><tr><th>Constant</th><th>Line</th><th>Value</th><th>Used by</th></tr></thead>
+  <tbody>
+    <tr><td><code>BASE_YEAR</code></td><td>:24</td><td>2026</td><td>year labels in results</td></tr>
+    <tr><td><code>INITIAL_JOBS</code></td><td>:30</td><td>3_400_000_000</td><td>fallback when World Bank fails (world employment)</td></tr>
+    <tr><td><code>INITIAL_WORKFORCE</code></td><td>:31</td><td>3_600_000_000</td><td>fallback labor force</td></tr>
+    <tr><td><code>INITIAL_GDP</code></td><td>:32</td><td>105.0</td><td>fallback in trillion USD</td></tr>
+    <tr><td><code>INITIAL_ADOPTION</code></td><td>:33</td><td>0.05</td><td>starting AI adoption (5%)</td></tr>
+    <tr><td><code>WORKFORCE_GROWTH</code></td><td>:34</td><td>0.008</td><td>0.8% per year (UN projection)</td></tr>
+    <tr><td><code>JOB_CREATION_RATIO</code></td><td>:35</td><td>0.60</td><td>new jobs per displaced job</td></tr>
+    <tr><td><code>SCENARIO_RATES</code></td><td>:37</td><td>{slow: 0.03, moderate: 0.05, rapid: 0.08}</td><td>annual displacement % per scenario</td></tr>
+    <tr><td><code>SCENARIO_SPEED</code></td><td>:42</td><td>{slow: 0.60, moderate: 1.00, rapid: 1.50}</td><td>S-curve steepness multiplier</td></tr>
+    <tr><td><code>SCENARIO_CAP</code></td><td>:43</td><td>{slow: 0.65, moderate: 0.92, rapid: 0.99}</td><td>S-curve saturation cap</td></tr>
+    <tr><td><code>SKILLS</code></td><td>:54-60</td><td>5-tuple per tier: (share, base_wage, ai_risk, wage_pressure)</td><td>skill_breakdown, wages_by_skill</td></tr>
+    <tr><td><code>SECTORS</code></td><td>:66-71</td><td>4-tuple per sector: (share, auto_rate, growth, reserved)</td><td>sector_breakdown</td></tr>
+    <tr><td><code>_BASELINE_CACHE</code></td><td>:77</td><td>{} (mutated at runtime)</td><td>per-country baseline cache</td></tr>
+    <tr><td><code>_BASELINE_CACHE_TTL</code></td><td>:78</td><td>21600 (6 hours)</td><td>cache expiry</td></tr>
+  </tbody>
+</table>
+
+<h4>The 5 skill tiers in detail (line 54-60)</h4>
+<table>
+  <thead><tr><th>Tier</th><th>Workforce share</th><th>Base wage (BLS 2024)</th><th>AI risk</th><th>Wage pressure</th></tr></thead>
+  <tbody>
+    <tr><td><code>L1_basic</code></td><td>20%</td><td>$33,000</td><td>0.75</td><td><strong style="color:var(--danger)">−15%</strong></td></tr>
+    <tr><td><code>L2_semi</code></td><td>30%</td><td>$49,000</td><td>0.55</td><td><strong style="color:var(--danger)">−8%</strong></td></tr>
+    <tr><td><code>L3_intermediate</code></td><td>25%</td><td>$73,000</td><td>0.35</td><td><strong style="color:var(--accent)">+2%</strong></td></tr>
+    <tr><td><code>L4_advanced</code></td><td>15%</td><td>$115,000</td><td>0.15</td><td><strong style="color:var(--accent)">+12%</strong></td></tr>
+    <tr><td><code>L5_expert</code></td><td>10%</td><td>$200,000</td><td>0.05</td><td><strong style="color:var(--accent)">+22%</strong></td></tr>
+  </tbody>
+</table>
+
+<h4>The 4 sectors (line 66-71)</h4>
+<table>
+  <thead><tr><th>Sector</th><th>Initial share</th><th>Automation rate</th><th>Annual growth</th></tr></thead>
+  <tbody>
+    <tr><td><code>Tech</code></td><td>10%</td><td>4%</td><td>+6%</td></tr>
+    <tr><td><code>Manufacturing</code></td><td>22%</td><td>8%</td><td>+1%</td></tr>
+    <tr><td><code>Healthcare</code></td><td>13%</td><td>2%</td><td>+4%</td></tr>
+    <tr><td><code>Services</code></td><td>55%</td><td>6%</td><td>+2%</td></tr>
+  </tbody>
+</table>
+
+
+<!-- ───── WORLD BANK FETCH ───── -->
+<h3 id="sim-wb">World Bank data layer</h3>
+
+<div class="fn">
+  <div class="fn-head">
+    <span class="kw">def</span> <span class="name">_wb_latest</span><span class="args">(indicator: str, country: str = "WLD") -&gt; Optional[float]</span>
+    <span class="line">:85</span>
+  </div>
+  <div class="fn-body">
+    <p>Fetches the most recent non-null value for a World Bank indicator. Internal helper.</p>
+    <span class="tag tag-io">IO</span> <span class="tag tag-py">PY</span>
+    <h4>What it does</h4>
+    <pre><code>url = <span class="str">f"https://api.worldbank.org/v2/country/{country}/indicator/{indicator}"</span>
+resp = requests.get(url, params={<span class="str">"format"</span>: <span class="str">"json"</span>, <span class="str">"per_page"</span>: 20}, timeout=8)
+<span class="kw">for</span> row <span class="kw">in</span> payload[1]:
+    <span class="kw">if</span> row.get(<span class="str">"value"</span>) <span class="kw">is not None</span>:
+        <span class="kw">return</span> float(row[<span class="str">"value"</span>])
+<span class="kw">return</span> None</code></pre>
+    <p>Returns <code>None</code> on any failure (timeout, 404, network). Callers handle the fallback.</p>
+  </div>
+</div>
+
+<div class="fn">
+  <div class="fn-head">
+    <span class="kw">def</span> <span class="name">fetch_world_bank_baseline</span><span class="args">(country: str = "WLD") -&gt; Dict[str, Any]</span>
+    <span class="line">:100</span>
+  </div>
+  <div class="fn-body">
+    <p>Fetches 4 indicators in series and constructs the baseline dict.</p>
+    <span class="tag tag-io">IO</span> <span class="tag tag-py">PY</span>
+    <h4>Indicators fetched</h4>
+    <ul>
+      <li><code>SL.EMP.TOTL</code> — total employment (only available for WLD aggregate)</li>
+      <li><code>SL.TLF.TOTL.IN</code> — labor force total</li>
+      <li><code>NY.GDP.MKTP.CD</code> — GDP in current US dollars</li>
+      <li><code>SL.UEM.TOTL.ZS</code> — unemployment rate %</li>
+    </ul>
+    <h4>For non-WLD countries</h4>
+    <p>The <code>SL.EMP.TOTL</code> indicator isn't published, so the function derives it:</p>
+    <pre><code>employment = labor_force * (1.0 - unem_pct / 100.0)</code></pre>
+    <h4>Returns</h4>
+    <div class="shape">{ <span class="key">country</span>, <span class="key">employment</span>, <span class="key">labor_force</span>, <span class="key">gdp_trillion</span>, <span class="key">unemployment_pct</span>, <span class="key">live</span>: bool }</div>
+  </div>
+</div>
+
+<div class="fn">
+  <div class="fn-head">
+    <span class="kw">def</span> <span class="name">fetch_world_bank_sectors</span><span class="args">(country: str = "WLD") -&gt; Dict[str, float]</span>
+    <span class="line">:125</span>
+  </div>
+  <div class="fn-body">
+    <p>Fetches 3 World Bank sector indicators and remaps onto the 4-sector model.</p>
+    <span class="tag tag-io">IO</span> <span class="tag tag-py">PY</span>
+    <h4>The remap</h4>
+    <p>World Bank exposes 3 buckets — Agriculture / Industry / Services. We map:</p>
+    <ul>
+      <li><strong>Manufacturing</strong> ← Industry</li>
+      <li><strong>Tech / Healthcare / Services</strong> ← split of (Services + Agriculture) using fixed sub-ratios 18% / 24% / 58%</li>
+    </ul>
+    <p>If any indicator fails, falls back to the static <code>SECTORS</code> shares.</p>
+  </div>
+</div>
+
+
+<!-- ───── CACHE ───── -->
+<h3 id="sim-cache">Baseline cache (line 154-168)</h3>
+
+<div class="fn">
+  <div class="fn-head">
+    <span class="kw">def</span> <span class="name">get_country_baseline</span><span class="args">(country: str = "WLD") -&gt; Dict[str, Any]</span>
+    <span class="line">:154</span>
+  </div>
+  <div class="fn-body">
+    <p>The public cached wrapper. All callers use this — never call <code>fetch_world_bank_baseline</code> directly.</p>
+    <span class="tag tag-cache">CACHE</span> <span class="tag tag-py">PY</span>
+    <h4>Cache strategy</h4>
+    <pre><code>now = time.time()
+cached = _BASELINE_CACHE.get(country)
+<span class="kw">if</span> cached <span class="kw">and</span> (now - cached.get(<span class="str">"_cached_at"</span>, 0)) &lt; _BASELINE_CACHE_TTL:  <span class="cmt"># 6 hours</span>
+    <span class="kw">return</span> cached
+base = fetch_world_bank_baseline(country)
+base[<span class="str">"sectors"</span>]    = fetch_world_bank_sectors(country)
+base[<span class="str">"_cached_at"</span>] = now
+_BASELINE_CACHE[country] = base
+<span class="kw">return</span> base</code></pre>
+    <div class="note"><strong>Cache scope.</strong> In-memory dict on the uvicorn process. Restarting the server clears it. Per country code, so switching from WLD to USA triggers a new fetch.</div>
+  </div>
+</div>
+
+
+<!-- ───── CORE MATH ───── -->
+<h3 id="sim-core">Core math functions</h3>
+
+<div class="fn">
+  <div class="fn-head">
+    <span class="kw">def</span> <span class="name">ai_adoption</span><span class="args">(year_index: int, speed: float = 1.0, cap: float = 1.0) -&gt; float</span>
+    <span class="line">:175</span>
+  </div>
+  <div class="fn-body">
+    <p>The S-curve. Returns adoption fraction (0..cap) for a given year offset from BASE_YEAR.</p>
+    <span class="tag tag-pure">PURE</span> <span class="tag tag-py">PY</span>
+    <pre><code>k = 0.35 * speed
+raw = 1.0 / (1.0 + np.exp(-k * (year_index - 10.0)))
+<span class="kw">return</span> raw * cap</code></pre>
+    <ul>
+      <li>k = 0.35 × speed — steepness coefficient</li>
+      <li>Midpoint at year_index = 10 (so 2036 by default)</li>
+      <li>cap multiplies the entire curve (saturation ceiling)</li>
+    </ul>
+  </div>
+</div>
+
+<div class="fn">
+  <div class="fn-head">
+    <span class="kw">def</span> <span class="name">initial_state</span><span class="args">(country: str = "WLD") -&gt; Dict[str, float]</span>
+    <span class="line">:189</span>
+  </div>
+  <div class="fn-body">
+    <p>Constructs the starting state dict from the cached baseline.</p>
+    <span class="tag tag-py">PY</span>
+    <pre><code>base = get_country_baseline(country)
+<span class="kw">return</span> {
+  <span class="str">"total_jobs"</span>:   float(base[<span class="str">"employment"</span>]),
+  <span class="str">"workforce"</span>:    float(base[<span class="str">"labor_force"</span>]),
+  <span class="str">"ai_adoption"</span>:  INITIAL_ADOPTION,        <span class="cmt"># 0.05</span>
+  <span class="str">"_gdp_base"</span>:    float(base[<span class="str">"gdp_trillion"</span>]),
+  <span class="str">"_country"</span>:     country,
+}</code></pre>
+  </div>
+</div>
+
+<div class="fn">
+  <div class="fn-head">
+    <span class="kw">def</span> <span class="name">step_year</span><span class="args">(state, year_index, auto_rate, speed, cap=1.0) -&gt; Dict[str, float]</span>
+    <span class="line">:200</span>
+  </div>
+  <div class="fn-body">
+    <p><strong>The heart of the model.</strong> Mutates <code>state</code> in place for one year and returns derived metrics.</p>
+    <span class="tag tag-pure">PURE</span> <span class="tag tag-py">PY</span>
+
+    <h4>What it computes</h4>
+    <pre><code>state[<span class="str">"ai_adoption"</span>] = ai_adoption(year_index, speed, cap)
+adoption = state[<span class="str">"ai_adoption"</span>]
+
+jobs_lost    = state[<span class="str">"total_jobs"</span>] * auto_rate * adoption
+jobs_created = state[<span class="str">"total_jobs"</span>] * auto_rate * adoption * JOB_CREATION_RATIO
+state[<span class="str">"total_jobs"</span>] = max(0.0, state[<span class="str">"total_jobs"</span>] - jobs_lost + jobs_created)
+state[<span class="str">"workforce"</span>] *= (1.0 + WORKFORCE_GROWTH)
+
+unem         = max(0.0, (state[<span class="str">"workforce"</span>] - state[<span class="str">"total_jobs"</span>]) / state[<span class="str">"workforce"</span>])
+productivity = 1.0 + (adoption ** 0.7) * 0.85
+gdp          = gdp_base * (1.0 + (productivity - 1.0) * 0.6 - unem * 0.4)
+spending     = gdp * max(0.30, 0.68 - unem * 1.2)
+
+<span class="kw">return</span> {<span class="str">"unem"</span>: unem, <span class="str">"productivity"</span>: productivity, <span class="str">"gdp"</span>: gdp, <span class="str">"spending"</span>: spending}</code></pre>
+
+    <div class="note"><strong>Net jobs effect.</strong> jobs_created = jobs_lost × 0.6 (the JOB_CREATION_RATIO). So net loss per year = jobs_lost × 0.4 = 40% of displaced jobs become permanent unemployment.</div>
+  </div>
+</div>
+
+
+<!-- ───── BREAKDOWNS ───── -->
+<h3 id="sim-breakdowns">Derived breakdowns (called per year)</h3>
+
+<div class="fn">
+  <div class="fn-head">
+    <span class="kw">def</span> <span class="name">skill_breakdown</span><span class="args">(state) -&gt; Dict[str, int]</span>
+    <span class="line">:229</span>
+  </div>
+  <div class="fn-body">
+    <p>Workforce × fixed skill share. Returns absolute counts per tier.</p>
+    <pre><code><span class="kw">return</span> {tier: int(state[<span class="str">"workforce"</span>] * SKILLS[tier][0]) <span class="kw">for</span> tier <span class="kw">in</span> SKILLS}</code></pre>
+    <div class="note"><strong>Simplification:</strong> the share is held constant (20/30/25/15/10). A realistic model would have skill transitions over time.</div>
+  </div>
+</div>
+
+<div class="fn">
+  <div class="fn-head">
+    <span class="kw">def</span> <span class="name">wages_by_skill</span><span class="args">(adoption: float) -&gt; Dict[str, float]</span>
+    <span class="line">:233</span>
+  </div>
+  <div class="fn-body">
+    <p>Per-tier wage = base × (1 + pressure × adoption). Pressure ranges from −15% (L1) to +22% (L5).</p>
+    <pre><code><span class="kw">return</span> {tier: round(SKILLS[tier][1] * (1.0 + SKILLS[tier][3] * adoption), 0)
+        <span class="kw">for</span> tier <span class="kw">in</span> SKILLS}</code></pre>
+  </div>
+</div>
+
+<div class="fn">
+  <div class="fn-head">
+    <span class="kw">def</span> <span class="name">sector_breakdown</span><span class="args">(state, auto_rate) -&gt; Dict[str, int]</span>
+    <span class="line">:238</span>
+  </div>
+  <div class="fn-body">
+    <p>Jobs per sector with automation shrinkage, organic growth, and Tech spillover.</p>
+    <pre><code>shares = get_country_baseline(country)[<span class="str">"sectors"</span>]
+jobs   = {sec: total * shares[sec] <span class="kw">for</span> sec <span class="kw">in</span> SECTORS}
+
+<span class="kw">for</span> sec, (_, sector_auto, growth, _) <span class="kw">in</span> SECTORS.items():
+    jobs[sec] *= (1.0 - sector_auto * auto_rate * adoption)   <span class="cmt"># automation</span>
+    jobs[sec] *= (1.0 + growth * adoption)                     <span class="cmt"># growth</span>
+
+spillover = jobs[<span class="str">"Tech"</span>] * 0.02 * adoption
+jobs[<span class="str">"Services"</span>]      += spillover * 0.5
+jobs[<span class="str">"Manufacturing"</span>] -= spillover * 0.3
+jobs[<span class="str">"Healthcare"</span>]    += spillover * 0.1
+<span class="kw">return</span> {sec: int(v) <span class="kw">for</span> sec, v <span class="kw">in</span> jobs.items()}</code></pre>
+  </div>
+</div>
+
+<div class="fn">
+  <div class="fn-head">
+    <span class="kw">def</span> <span class="name">gini_index</span><span class="args">(wages, skills) -&gt; float</span>
+    <span class="line">:258</span>
+  </div>
+  <div class="fn-body">
+    <p>Canonical Gini coefficient from the income distribution.</p>
+    <pre><code>incomes = []
+<span class="kw">for</span> tier, wage <span class="kw">in</span> wages.items():
+    count = max(1, skills.get(tier, 1) // 10_000_000)         <span class="cmt"># compress for sort cost</span>
+    incomes.extend([wage] * count)
+arr = np.array(sorted(incomes), dtype=float)
+n   = arr.size
+<span class="kw">return</span> (2 * np.sum(np.arange(1, n+1) * arr) / (n * arr.sum())) - (n+1) / n</code></pre>
+    <div class="note"><strong>Why divide by 10M?</strong> The actual workforce is billions; sorting billions of identical incomes is wasteful. Dividing by 10M preserves the ratio between tiers (which is all that matters for Gini).</div>
+  </div>
+</div>
+
+
+<!-- ───── SCENARIO RUNNER ───── -->
+<h3 id="sim-runner">The scenario runner (the main loop)</h3>
+
+<div class="fn">
+  <div class="fn-head">
+    <span class="kw">def</span> <span class="name">run_scenario</span><span class="args">(scenario="moderate", horizon=20, adoption_speed=1.0, override_rate=None, country="WLD")</span>
+    <span class="line">:275</span>
+  </div>
+  <div class="fn-body">
+    <p>The function every page eventually calls. Builds the result dict and loops <code>step_year()</code> N times.</p>
+
+    <h4>What it does</h4>
+    <pre><code>auto_rate = override_rate <span class="kw">if</span> override_rate <span class="kw">is not None</span> <span class="kw">else</span> SCENARIO_RATES[scenario]
+scenario_speed = SCENARIO_SPEED[scenario] * adoption_speed
+scenario_cap   = SCENARIO_CAP[scenario]
+state = initial_state(country)
+
+<span class="kw">for</span> i <span class="kw">in</span> range(horizon):
+    step    = step_year(state, i, auto_rate, scenario_speed, scenario_cap)
+    skills  = skill_breakdown(state)
+    sectors = sector_breakdown(state, auto_rate)
+    wages   = wages_by_skill(state[<span class="str">"ai_adoption"</span>])
+    gini    = gini_index(wages, skills)
+    results[<span class="str">"years"</span>].append(BASE_YEAR + i)
+    results[<span class="str">"unemployment"</span>].append(round(step[<span class="str">"unem"</span>] * 100, 2))
+    <span class="cmt"># ... (append every series)</span>
+
+results[<span class="str">"summary"</span>] = summarize(results)
+results[<span class="str">"report"</span>]  = report(results)
+<span class="kw">return</span> results</code></pre>
+
+    <h4>Per-scenario differentiation summary</h4>
+    <table>
+      <thead><tr><th>Scenario</th><th>base auto_rate</th><th>speed multiplier</th><th>saturation cap</th></tr></thead>
+      <tbody>
+        <tr><td><code>slow</code></td><td>3%</td><td>0.60</td><td>65%</td></tr>
+        <tr><td><code>moderate</code></td><td>5%</td><td>1.00</td><td>92%</td></tr>
+        <tr><td><code>rapid</code></td><td>8%</td><td>1.50</td><td>99%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<!-- ───── MONTE CARLO ───── -->
+<h3 id="sim-monte">Monte Carlo (line 337-369)</h3>
+
+<div class="fn">
+  <div class="fn-head">
+    <span class="kw">def</span> <span class="name">monte_carlo</span><span class="args">(n_simulations: int = 1000, horizon: int = 20) -&gt; Dict[str, Any]</span>
+    <span class="line">:337</span>
+  </div>
+  <div class="fn-body">
+    <p>Runs N parameter-jittered simulations and returns mean + 95% CI bands.</p>
+    <pre><code>rng = np.random.default_rng(42)                  <span class="cmt"># fixed seed = reproducible</span>
+unem_matrix = np.zeros((n_simulations, horizon))
+gdp_matrix  = np.zeros((n_simulations, horizon))
+
+<span class="kw">for</span> sim <span class="kw">in</span> range(n_simulations):
+    auto_rate = rng.uniform(0.02, 0.10)
+    speed     = rng.uniform(0.60, 1.50)
+    cap       = rng.uniform(0.65, 0.99)
+    state     = initial_state(<span class="str">"WLD"</span>)
+    state[<span class="str">"total_jobs"</span>] *= rng.uniform(0.95, 1.05)
+    state[<span class="str">"workforce"</span>]  *= rng.uniform(0.95, 1.05)
+    <span class="kw">for</span> i <span class="kw">in</span> range(horizon):
+        step = step_year(state, i, auto_rate, speed, cap)
+        unem_matrix[sim, i] = step[<span class="str">"unem"</span>] * 100
+        gdp_matrix[sim, i]  = step[<span class="str">"gdp"</span>]
+
+<span class="kw">return</span> {
+  <span class="str">"unemployment"</span>: {
+    <span class="str">"mean"</span>:  np.mean(unem_matrix, axis=0).round(2).tolist(),
+    <span class="str">"lower"</span>: np.percentile(unem_matrix, 2.5,  axis=0).round(2).tolist(),
+    <span class="str">"upper"</span>: np.percentile(unem_matrix, 97.5, axis=0).round(2).tolist(),
+  },
+  <span class="str">"gdp"</span>: { ...same shape... },
+}</code></pre>
+
+    <h4>Performance</h4>
+    <p>1000 simulations × 20 years × ~6 calculations per step ≈ 120k ops. Runs in ~200 ms on a modern CPU. Hardcoded to WLD (no per-country Monte Carlo).</p>
+  </div>
+</div>
+
+
+<!-- ───── SENSITIVITY ───── -->
+<h3 id="sim-sens">Sensitivity (line 372-398)</h3>
+
+<div class="fn">
+  <div class="fn-head">
+    <span class="kw">def</span> <span class="name">sensitivity</span><span class="args">(scenario="moderate", country="WLD") -&gt; Dict[str, Any]</span>
+    <span class="line">:372</span>
+  </div>
+  <div class="fn-body">
+    <p>±20% perturbation on automation_rate and adoption_speed. Returns the final-year unemployment under each perturbation.</p>
+    <pre><code>base = run_scenario(scenario, country=country)
+base_unem = base[<span class="str">"unemployment"</span>][-1]
+base_rate = SCENARIO_RATES[scenario]
+
+high_rate  = run_scenario(scenario, override_rate=base_rate * 1.20, country=country)[<span class="str">"unemployment"</span>][-1]
+low_rate   = run_scenario(scenario, override_rate=base_rate * 0.80, country=country)[<span class="str">"unemployment"</span>][-1]
+high_speed = run_scenario(scenario, adoption_speed=1.20, country=country)[<span class="str">"unemployment"</span>][-1]
+low_speed  = run_scenario(scenario, adoption_speed=0.80, country=country)[<span class="str">"unemployment"</span>][-1]
+
+<span class="kw">return</span> {
+  <span class="str">"automation_rate"</span>: {<span class="str">"base"</span>: ..., <span class="str">"high"</span>: ..., <span class="str">"low"</span>: ..., <span class="str">"impact_high"</span>: ..., <span class="str">"impact_low"</span>: ...},
+  <span class="str">"adoption_speed"</span>: { ...same shape... },
+}</code></pre>
+  </div>
+</div>
+
+
+<!-- ───── VALIDATE ───── -->
+<h3 id="sim-validate">Validation backtest (line 432-501)</h3>
+
+<div class="fn">
+  <div class="fn-head">
+    <span class="kw">def</span> <span class="name">validate</span><span class="args">(start=2000, end=2020, adoption_speed=1.0, automation_rate=None) -&gt; Dict[str, Any]</span>
+    <span class="line">:432</span>
+  </div>
+  <div class="fn-body">
+    <p>Runs the model from <code>start</code> with historically-grounded 2000-era baselines and compares against actual World Bank unemployment data.</p>
+
+    <h4>The 2000 baseline (line 452-454)</h4>
+    <pre><code>years_offset    = max(0, start - 2000)
+base_workforce  = 2_700_000_000.0 * ((1.0 + WORKFORCE_GROWTH) ** years_offset)
+base_employment = base_workforce * (1.0 - (actual[0] <span class="kw">if</span> actual <span class="kw">else</span> 5.4) / 100.0)</code></pre>
+
+    <h4>Effective AI rollout (line 462-465)</h4>
+    <pre><code>spd = float(adoption_speed)
+effective_speed = 0.6 * spd
+effective_cap   = max(0.05, min(0.50, 0.15 * spd))   <span class="cmt"># clamped</span></code></pre>
+    <p>The cap is much lower than the forward model (0.15 vs 0.92) because AI was nearly absent pre-2010 — the backtest assumes that historical reality.</p>
+
+    <h4>Natural job growth (line 484)</h4>
+    <pre><code>natural_growth = state[<span class="str">"total_jobs"</span>] * WORKFORCE_GROWTH * 0.99</code></pre>
+    <p>Without AI displacement, unemployment should stay near the starting value. The 0.99 means natural-growth slightly lags workforce-growth, producing a small upward drift.</p>
+
+    <h4>Returns</h4>
+    <p>Predicted vs actual lists, MAE, and accuracy = max(0, 100 − MAE × 10).</p>
+  </div>
+</div>
+
+
+<!-- ════════════════════════ FORECAST.PY ════════════════════════ -->
+<h2 id="forecast"><span class="num">C</span> forecast.py · ML forecaster <span class="file">backend/forecast.py · 122 lines</span></h2>
+
+<div class="purpose">A small RandomForest model that produces the "ML Accuracy" KPI shown on every dashboard page. Trains on 25 years of World Bank world-aggregate unemployment data with an <strong>honest 5-year held-out test set</strong> — no in-sample optimism.</div>
+
+
+<h3 id="fc-features">Feature engineering (line 20-31)</h3>
+
+<table>
+  <thead><tr><th>Feature</th><th>Formula</th></tr></thead>
+  <tbody>
+    <tr><td><code>trend</code></td><td>year − min_year (linear time trend)</td></tr>
+    <tr><td><code>lag1</code></td><td>unemployment_rate[t−1]</td></tr>
+    <tr><td><code>lag2</code></td><td>unemployment_rate[t−2]</td></tr>
+    <tr><td><code>lag3</code></td><td>unemployment_rate[t−3]</td></tr>
+    <tr><td><code>rolling3</code></td><td>mean of last 3 years</td></tr>
+    <tr><td><code>ai_proxy</code></td><td>max(0, (year − 2015)² / 100) — synthetic AI presence indicator</td></tr>
+  </tbody>
+</table>
+
+
+<h3 id="fc-train">train() (line 34-87)</h3>
+
+<div class="fn">
+  <div class="fn-head">
+    <span class="kw">def</span> <span class="name">train</span><span class="args">() -&gt; Dict[str, Any]</span>
+    <span class="line">:34</span>
+  </div>
+  <div class="fn-body">
+    <p>Trains the RandomForest with a proper time-series train/test split, reports out-of-sample MAE, then retrains on the full series for forward forecasting.</p>
+
+    <pre><code>raw = fetch_world_bank_unemployment(2000, 2024)
+df  = _build_features(raw[<span class="str">"years"</span>], raw[<span class="str">"values"</span>])
+n = len(df); split = max(1, n - 5)                    <span class="cmt"># last 5 years = test</span>
+X_train, X_test = X[:split], X[split:]
+y_train, y_test = y[:split], y[split:]
+
+scaler = StandardScaler()
+X_train_s = scaler.fit_transform(X_train)
+X_test_s  = scaler.transform(X_test)
+
+model = RandomForestRegressor(
+    n_estimators=200,
+    max_depth=8,
+    min_samples_leaf=2,
+    random_state=42,        <span class="cmt"># reproducible</span>
+    n_jobs=-1,
+)
+model.fit(X_train_s, y_train)
+mae_test = mean_absolute_error(y_test, model.predict(X_test_s))
+
+<span class="cmt"># Retrain on full series for forward prediction</span>
+X_all_s = scaler.fit_transform(X)
+model.fit(X_all_s, y)
+
+<span class="kw">return</span> {
+  <span class="str">"model"</span>: model,
+  <span class="str">"scaler"</span>: scaler,
+  <span class="str">"mae"</span>: round(float(mae_test), 4),
+  <span class="str">"accuracy"</span>: round(max(0, 100 - mae_test * 10), 2),
+  <span class="str">"base_year"</span>: int(df[<span class="str">"year"</span>].min()),
+  <span class="str">"test_years"</span>: int(len(X_test)),
+  <span class="str">"train_years"</span>: int(len(X_train)),
+}</code></pre>
+
+    <div class="note"><strong>Why "accuracy" is constant.</strong> Same training data (cached 6h) + same <code>random_state=42</code> + same train/test split = identical accuracy on every run. The 93.20% you see in the KPI card would only change if the World Bank publishes a new year of data.</div>
+  </div>
+</div>
+
+
+<h3 id="fc-forecast">forecast_unemployment() (line 90-122)</h3>
+
+<div class="fn">
+  <div class="fn-head">
+    <span class="kw">def</span> <span class="name">forecast_unemployment</span><span class="args">(start=2025, end=2044) -&gt; Dict[str, Any]</span>
+    <span class="line">:90</span>
+  </div>
+  <div class="fn-body">
+    <p>Auto-regressive forward forecast. Uses the trained model's own past predictions as inputs for future years.</p>
+    <pre><code>trained = train()
+model, scaler = trained[<span class="str">"model"</span>], trained[<span class="str">"scaler"</span>]
+history = list(raw[<span class="str">"values"</span>][-5:])              <span class="cmt"># last 5 actuals as seed</span>
+
+predicted = []
+<span class="kw">for</span> year <span class="kw">in</span> years:
+    lag1     = history[-1]
+    lag2     = history[-2]
+    lag3     = history[-3]
+    rolling3 = float(np.mean(history[-3:]))
+    feats = np.array([[year - base_year, lag1, lag2, lag3, rolling3,
+                       max(0, (year - 2015)**2 / 100)]])
+    pred = float(model.predict(scaler.transform(feats))[0])
+    pred = round(max(0, pred), 3)
+    predicted.append(pred)
+    history.append(pred)                              <span class="cmt"># auto-regressive feedback</span>
+
+<span class="kw">return</span> {
+  <span class="str">"years"</span>: years,
+  <span class="str">"predicted_unemployment"</span>: predicted,
+  <span class="str">"model_accuracy"</span>: trained[<span class="str">"accuracy"</span>],
+  <span class="str">"model_mae"</span>:      trained[<span class="str">"mae"</span>],
+  <span class="str">"feature_importances"</span>: {col: float(v) <span class="kw">for</span> col, v <span class="kw">in</span> zip(FEATURE_COLS, model.feature_importances_)},
+}</code></pre>
+  </div>
+</div>
+
+
+<!-- ════════════════════════ LLM.PY ════════════════════════ -->
+<h2 id="llm"><span class="num">D</span> llm.py · Arabic AI report <span class="file">backend/llm.py · 464 lines</span></h2>
+
+<div class="purpose">Three independent engines for producing a 6-section Modern Standard Arabic advisory report. The router in <code>app.py</code> picks one based on the <code>engine</code> field, with automatic fallback to <em>builtin</em> on any failure so the report panel is never empty.</div>
+
+
+<!-- ───── ENV LOADER ───── -->
+<h3 id="llm-env">.env loader (line 19-37)</h3>
+
+<div class="fn">
+  <div class="fn-head">
+    <span class="kw">def</span> <span class="name">_load_env_file</span><span class="args">(path: Path) -&gt; None</span>
+    <span class="line">:19</span>
+  </div>
+  <div class="fn-body">
+    <p>Minimal <code>.env</code> parser. No external dependency on python-dotenv.</p>
+    <pre><code><span class="kw">if not</span> path.exists():
+    <span class="kw">return</span>
+<span class="kw">with</span> path.open(<span class="str">"r"</span>, encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> f:
+    <span class="kw">for</span> line <span class="kw">in</span> f:
+        line = line.strip()
+        <span class="kw">if not</span> line <span class="kw">or</span> line.startswith(<span class="str">"#"</span>): <span class="kw">continue</span>
+        <span class="kw">if</span> <span class="str">"="</span> <span class="kw">in</span> line:
+            key, _, value = line.partition(<span class="str">"="</span>)
+            os.environ.setdefault(key.strip(), value.strip())</code></pre>
+    <p>Called once at module import (line 36-37):</p>
+    <pre><code>_ENV_PATH = Path(__file__).resolve().parent.parent / <span class="str">".env"</span>
+_load_env_file(_ENV_PATH)</code></pre>
+  </div>
+</div>
+
+
+<h4>Module-level environment values (line 40-49)</h4>
+<table>
+  <thead><tr><th>Variable</th><th>Default</th><th>Override via</th></tr></thead>
+  <tbody>
+    <tr><td><code>OLLAMA_HOST</code></td><td><code>http://localhost:11434</code></td><td><code>.env</code> or env var</td></tr>
+    <tr><td><code>DEFAULT_MODEL</code> (Ollama)</td><td><code>kimi-k2.6:cloud</code></td><td><code>OLLAMA_MODEL</code> env var</td></tr>
+    <tr><td><code>FALLBACK_MODEL</code></td><td><code>qwen3.5:9b</code></td><td>hardcoded</td></tr>
+    <tr><td><code>REQUEST_TIMEOUT</code></td><td>180 sec</td><td>hardcoded</td></tr>
+    <tr><td><code>GROQ_API_KEY</code></td><td>empty</td><td><code>.env</code> required</td></tr>
+    <tr><td><code>GROQ_DEFAULT_MODEL</code></td><td><code>llama-3.3-70b-versatile</code></td><td><code>GROQ_MODEL</code> env var</td></tr>
+    <tr><td><code>GROQ_URL</code></td><td><code>https://api.groq.com/openai/v1/chat/completions</code></td><td>hardcoded</td></tr>
+  </tbody>
+</table>
+
+
+<!-- ───── SYSTEM PROMPT ───── -->
+<h3 id="llm-prompt">SYSTEM_PROMPT (line 51-75)</h3>
+
+<p>The Arabic system message sent to all LLM engines. Defines the role (senior economic advisor at the International Labour Organization), output rules, and the 6-section structure:</p>
+<ol>
+  <li><code>الملخص التنفيذي</code> — Executive Summary (3-5 line condensed paragraph)</li>
+  <li><code>تحليل سوق العمل وتأثير الذكاء الاصطناعي</code> — Labor market &amp; AI impact analysis</li>
+  <li><code>التحليل الاقتصادي الكلي</code> — Macroeconomic analysis (GDP, wages by skill, inequality, spending)</li>
+  <li><code>التوقعات المستقبلية وسيناريوهات المخاطر</code> — Future projections &amp; risk scenarios</li>
+  <li><code>التوصيات السياسية الاستراتيجية</code> — 5-7 concrete policy recommendations</li>
+  <li><code>الخلاصة والرؤية المستقبلية</code> — Conclusion &amp; outlook</li>
+</ol>
+
+
+<!-- ───── HELPERS ───── -->
+<h3>_format_simulation_summary() (line 78-137)</h3>
+
+<div class="fn">
+  <div class="fn-head">
+    <span class="kw">def</span> <span class="name">_format_simulation_summary</span><span class="args">(results: Dict[str, Any]) -&gt; str</span>
+    <span class="line">:78</span>
+  </div>
+  <div class="fn-body">
+    <p>Builds a dense English-language summary of the simulation result. This is the user-message half of the LLM call — the LLM reads this and produces the Arabic report.</p>
+    <p>Outputs sections: <code>SCENARIO</code>, <code>LABOR MARKET</code>, <code>MACROECONOMY</code>, <code>WAGE GAP</code>, <code>SECTOR DYNAMICS</code>, <code>HORIZON SUMMARY</code>.</p>
+  </div>
+</div>
+
+
+<!-- ───── BUILTIN ───── -->
+<h3 id="llm-builtin">Built-in deterministic engine</h3>
+
+<div class="fn">
+  <div class="fn-head">
+    <span class="kw">def</span> <span class="name">generate_builtin_summary</span><span class="args">(results: Dict[str, Any]) -&gt; Dict[str, Any]</span>
+    <span class="line">:138</span>
+  </div>
+  <div class="fn-body">
+    <p>Plugs the actual simulation numbers into a deterministic Arabic template. <strong>Always works — no network, no API key.</strong></p>
+    <span class="tag tag-pure">PURE</span> <span class="tag tag-py">PY</span>
+    <p>~150 lines of f-string templating that produces a 6-section markdown report referencing the actual numbers from the simulation.</p>
+    <h4>Returns</h4>
+    <div class="shape">{ <span class="key">"success"</span>: true, <span class="key">"summary"</span>: <span class="typ">str</span>, <span class="key">"model"</span>: <span class="str">"built-in template"</span> }</div>
+  </div>
+</div>
+
+
+<!-- ───── GROQ ───── -->
+<h3 id="llm-groq">Groq cloud engine</h3>
+
+<div class="fn">
+  <div class="fn-head">
+    <span class="kw">def</span> <span class="name">analyze_with_groq</span><span class="args">(results, model: Optional[str] = None) -&gt; Dict[str, Any]</span>
+    <span class="line">:283</span>
+  </div>
+  <div class="fn-body">
+    <p>Calls the Groq Chat Completions API with Llama 3.3 70B (default model). Requires <code>GROQ_API_KEY</code> in env.</p>
+    <span class="tag tag-io">IO</span> <span class="tag tag-py">PY</span>
+
+    <h4>What it sends</h4>
+    <pre><code>POST https://api.groq.com/openai/v1/chat/completions
+Authorization: Bearer {GROQ_API_KEY}
+{
+  <span class="str">"model"</span>: <span class="str">"llama-3.3-70b-versatile"</span>,
+  <span class="str">"messages"</span>: [
+    { <span class="str">"role"</span>: <span class="str">"system"</span>, <span class="str">"content"</span>: SYSTEM_PROMPT },
+    { <span class="str">"role"</span>: <span class="str">"user"</span>,   <span class="str">"content"</span>: _format_simulation_summary(results) }
+  ],
+  <span class="str">"temperature"</span>: 0.7,
+  <span class="str">"max_tokens"</span>: 4000
+}</code></pre>
+
+    <h4>Returns (success)</h4>
+    <div class="shape">{ <span class="key">"success"</span>: true, <span class="key">"summary"</span>: <span class="typ">str</span>, <span class="key">"model"</span>: <span class="str">"Groq · llama-3.3-70b-versatile"</span>, <span class="key">"tokens"</span>: <span class="typ">int</span> }</div>
+
+    <h4>Returns (error)</h4>
+    <div class="shape">{ <span class="key">"success"</span>: false, <span class="key">"error"</span>: <span class="typ">str</span>, <span class="key">"model"</span>: <span class="typ">str</span> }</div>
+
+    <p>Free tier limits: 30 req/min, 14,400 req/day. No credit card required.</p>
+  </div>
+</div>
+
+
+<!-- ───── OLLAMA ───── -->
+<h3 id="llm-ollama">Ollama local engine</h3>
+
+<div class="fn">
+  <div class="fn-head">
+    <span class="kw">def</span> <span class="name">analyze_with_local_llm</span><span class="args">(results, model: Optional[str] = None) -&gt; Dict[str, Any]</span>
+    <span class="line">:406</span>
+  </div>
+  <div class="fn-body">
+    <p>Calls a locally-running Ollama instance. Default port: 11434.</p>
+    <span class="tag tag-io">IO</span> <span class="tag tag-py">PY</span>
+
+    <h4>What it sends</h4>
+    <pre><code>POST {OLLAMA_HOST}/api/chat
+{
+  <span class="str">"model"</span>: <span class="str">"kimi-k2.6:cloud"</span>,                <span class="cmt"># or qwen3.5:9b fallback</span>
+  <span class="str">"messages"</span>: [
+    { <span class="str">"role"</span>: <span class="str">"system"</span>, <span class="str">"content"</span>: SYSTEM_PROMPT },
+    { <span class="str">"role"</span>: <span class="str">"user"</span>,   <span class="str">"content"</span>: _format_simulation_summary(results) }
+  ],
+  <span class="str">"stream"</span>: false,
+  <span class="str">"options"</span>: { <span class="str">"temperature"</span>: 0.7, <span class="str">"num_predict"</span>: 3000 }
+}</code></pre>
+
+    <p>Timeout: 180 seconds (local LLMs can be slow on first request after a cold start).</p>
+  </div>
+</div>
+
+
+<!-- ════════════════════════ EXTERNAL ════════════════════════ -->
+<h2 id="ext-wb"><span class="num">E1</span> External · World Bank API <span class="file">api.worldbank.org</span></h2>
+
+<p>The simulation's data backbone. All baselines come from here.</p>
+
+<h4>Indicators consumed</h4>
+<table>
+  <thead><tr><th>Indicator</th><th>What it is</th><th>Used by</th></tr></thead>
+  <tbody>
+    <tr><td><code>SL.EMP.TOTL</code></td><td>Total employment (WLD only)</td><td>baseline</td></tr>
+    <tr><td><code>SL.TLF.TOTL.IN</code></td><td>Total labor force</td><td>baseline (derive employment)</td></tr>
+    <tr><td><code>SL.UEM.TOTL.ZS</code></td><td>Unemployment rate %</td><td>baseline + backtest</td></tr>
+    <tr><td><code>NY.GDP.MKTP.CD</code></td><td>GDP in current US$</td><td>baseline</td></tr>
+    <tr><td><code>SL.AGR.EMPL.ZS</code></td><td>Agriculture employment %</td><td>sector shares</td></tr>
+    <tr><td><code>SL.IND.EMPL.ZS</code></td><td>Industry employment %</td><td>sector shares (→ Manufacturing)</td></tr>
+    <tr><td><code>SL.SRV.EMPL.ZS</code></td><td>Services employment %</td><td>sector shares (split into Tech/Healthcare/Services)</td></tr>
+  </tbody>
+</table>
+
+<h4>Request shape</h4>
+<pre><code>GET https://api.worldbank.org/v2/country/{COUNTRY}/indicator/{INDICATOR}?format=json&amp;per_page=20
+Timeout: 8 seconds</code></pre>
+
+<h4>Failure handling</h4>
+<p>Any error (timeout, 404, network) makes <code>_wb_latest()</code> return <code>None</code>, and <code>fetch_world_bank_baseline</code> falls back to the hardcoded INITIAL_* constants. The <code>live</code> field in the response tells the frontend whether it's real or fallback data.</p>
+
+
+<h2 id="ext-groq"><span class="num">E2</span> External · Groq Cloud LLM <span class="file">api.groq.com</span></h2>
+
+<p>Used by <code>analyze_with_groq()</code> in llm.py.</p>
+<ul>
+  <li><strong>Endpoint:</strong> <code>https://api.groq.com/openai/v1/chat/completions</code> (OpenAI-compatible)</li>
+  <li><strong>Auth:</strong> <code>Authorization: Bearer {GROQ_API_KEY}</code></li>
+  <li><strong>Default model:</strong> <code>llama-3.3-70b-versatile</code></li>
+  <li><strong>Free tier:</strong> 30 req/min, 14,400 req/day, no credit card</li>
+  <li><strong>API key:</strong> <a href="https://console.groq.com/keys" style="color:var(--accent)">console.groq.com/keys</a></li>
+</ul>
+
+
+<h2 id="ext-ollama"><span class="num">E3</span> External · Ollama local <span class="file">localhost:11434</span></h2>
+
+<p>Optional. Used by <code>analyze_with_local_llm()</code> for fully-offline operation.</p>
+<ul>
+  <li><strong>Install:</strong> download from <code>ollama.com</code></li>
+  <li><strong>Pull a model:</strong> <code>ollama pull qwen3.5:9b</code> (≈6.6 GB, fully local) or <code>ollama pull kimi-k2.6:cloud</code> (cloud-routed)</li>
+  <li><strong>Default port:</strong> 11434</li>
+  <li><strong>Override host:</strong> <code>OLLAMA_HOST</code> env var</li>
+</ul>
+
+
+<!-- ════════════════════════ CROSS-CUTTING ════════════════════════ -->
+<h2 id="errors"><span class="num">X1</span> Error handling patterns <span class="file">how failures propagate</span></h2>
+
+<table>
+  <thead><tr><th>Layer</th><th>Behavior on error</th></tr></thead>
+  <tbody>
+    <tr><td>FastAPI endpoint</td><td>Wraps engine calls in <code>try/except</code>; reraises as <code>HTTPException(500, str(e))</code></td></tr>
+    <tr><td>World Bank fetch</td><td><code>_wb_latest()</code> returns <code>None</code>; baseline falls back to constants</td></tr>
+    <tr><td>Random Forest training</td><td>Wrapped in <code>try/except</code> at <span class="fp">app.py<span class="ln">:137-138</span></span>; <code>ml_forecast</code> set to <code>None</code> if it fails</td></tr>
+    <tr><td>Groq API</td><td>Returns <code>{success: false, error: ...}</code> — caller decides whether to fall back</td></tr>
+    <tr><td>Ollama API</td><td>Same — failure returns <code>{success: false}</code>; <code>analyze()</code> falls back to builtin</td></tr>
+    <tr><td>Empty / missing data</td><td>Most engine functions use <code>.get(key, default)</code> patterns. Empty arrays return 0 for summary stats.</td></tr>
+  </tbody>
+</table>
+
+<h4>Where validation happens</h4>
+<table>
+  <thead><tr><th>Check</th><th>Location</th></tr></thead>
+  <tbody>
+    <tr><td>scenario ∈ {slow, moderate, rapid}</td><td><span class="fp">app.py<span class="ln">:127</span></span> — returns 400 otherwise</td></tr>
+    <tr><td>end &gt; start in /api/validate</td><td><span class="fp">app.py<span class="ln">:200</span></span> — returns 400 otherwise</td></tr>
+    <tr><td>n_simulations clamped to [100, 5000]</td><td><span class="fp">app.py<span class="ln">:174</span></span></td></tr>
+    <tr><td>automation_rate percent→fraction</td><td><span class="fp">app.py<span class="ln">:130</span></span> and <span class="fp">simulation.py<span class="ln">:468</span></span></td></tr>
+  </tbody>
+</table>
+
+
+<h2 id="perf"><span class="num">X2</span> Performance notes <span class="file">measured on a modern laptop</span></h2>
+
+<table>
+  <thead><tr><th>Operation</th><th>Time</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Cold start (uvicorn boot)</td><td>~1.5 sec</td><td>Includes sklearn lazy import</td></tr>
+    <tr><td>First /api/simulate (cache miss)</td><td>~2.5 sec</td><td>7 World Bank API calls + 1 ML train</td></tr>
+    <tr><td>Subsequent /api/simulate</td><td>~80 ms</td><td>Cache hit + 1 ML train (~150 ms is sklearn)</td></tr>
+    <tr><td>/api/compare (3 scenarios)</td><td>~250 ms</td><td>Mostly the 3× ML train</td></tr>
+    <tr><td>/api/monte-carlo (1000 runs)</td><td>~200 ms</td><td>Pure NumPy loops</td></tr>
+    <tr><td>/api/validate</td><td>~50 ms</td><td>20 yearly steps + 1 historical fetch</td></tr>
+    <tr><td>/api/analyze builtin</td><td>~5 ms</td><td>Pure string formatting</td></tr>
+    <tr><td>/api/analyze groq</td><td>~3-8 sec</td><td>Network + 70B model inference</td></tr>
+    <tr><td>/api/analyze ollama</td><td>~10-60 sec</td><td>Depends on model + cold start</td></tr>
+  </tbody>
+</table>
+
+
+<h2 id="extend"><span class="num">X3</span> How to extend <span class="file">where to add things</span></h2>
+
+<table>
+  <thead><tr><th>What you want to add</th><th>Where to put it</th></tr></thead>
+  <tbody>
+    <tr><td>A new scenario (e.g., "draconian")</td><td>Add to <code>SCENARIO_RATES</code>, <code>SCENARIO_SPEED</code>, <code>SCENARIO_CAP</code> dicts at <span class="fp">simulation.py<span class="ln">:37-43</span></span>. The validation check at <span class="fp">app.py<span class="ln">:127</span></span> also needs updating.</td></tr>
+    <tr><td>A new sector</td><td>Add to <code>SECTORS</code> dict at <span class="fp">simulation.py<span class="ln">:66</span></span> (tuple: share, auto_rate, growth, reserved). Update <code>SECTOR_RISK_DATA</code> at <span class="fp">app.py<span class="ln">:281</span></span>.</td></tr>
+    <tr><td>A new skill tier</td><td>Add to <code>SKILLS</code> at <span class="fp">simulation.py<span class="ln">:54</span></span>. Adjust shares so they sum to 1.0.</td></tr>
+    <tr><td>A new country</td><td>Add to <code>COUNTRIES</code> at <span class="fp">app.py<span class="ln">:67</span></span>. The World Bank fetch is generic — it just needs the ISO 3-letter code.</td></tr>
+    <tr><td>A new LLM engine</td><td>Add a function in <code>llm.py</code> following the pattern of <code>analyze_with_groq</code>. Route it in <code>analyze()</code> at <span class="fp">app.py<span class="ln">:228</span></span>.</td></tr>
+    <tr><td>A new endpoint</td><td>Add <code>@app.get(...)</code> in <code>app.py</code>. If it needs computation, add a function in <code>simulation.py</code> and call it.</td></tr>
+    <tr><td>Different ML model</td><td>Replace <code>RandomForestRegressor</code> at <span class="fp">forecast.py<span class="ln">:60</span></span>. The contract (mae, accuracy in the return dict) must stay the same.</td></tr>
+  </tbody>
+</table>
+
+<p style="margin-top:4rem; color:var(--muted); font-size:.85rem; text-align:center; border-top:1px solid var(--border); padding-top:1.5rem">
+Backend Map for AI Labor Market Simulation v2.0 · 1,461 lines of Python across 4 files · Self-contained doc — no external dependencies.
+</p>
+
+</main>
+</div>
+
+<script>
+document.querySelectorAll('.sidebar a').forEach(a => {
+  a.addEventListener('click', e => {
+    const id = a.getAttribute('href').slice(1);
+    const el = document.getElementById(id);
+    if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+});
+</script>
+</body>
+</html>
